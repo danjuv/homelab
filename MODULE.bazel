@@ -18,14 +18,14 @@ apko.translate_lock(
 use_repo(apko, "opencode_base")
 
 # renovate: datasource=github-releases depName=anomalyco/opencode
-OPENCODE_VERSION = "2.4.2"
+OPENCODE_VERSION = "2.4.3"
 
 # Version is literal in the URL so Renovate's bazel manager updates it and recomputes the sha256.
 http_archive(
     name = "opencode_bin",
     build_file_content = 'exports_files(["opencode"])',
-    sha256 = "452912288f934d1771bd5bd0d8611ba3a6adc3db3ac3333c37facf373770ba66",
-    urls = ["https://github.com/anomalyco/opencode/releases/download/v2.4.2/opencode-linux-x64-baseline.tar.gz"],
+    sha256 = "1bf509e8055b00693bf14d1623fd74712a7c6c107565e2acf38044944e7535d7",
+    urls = ["https://github.com/anomalyco/opencode/releases/download/v2.4.3/opencode-linux-x64-baseline.tar.gz"],
 )
 
 # Not packaged in Wolfi.
