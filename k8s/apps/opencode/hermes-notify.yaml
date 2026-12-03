@@ -29,7 +29,7 @@ spec:
       # Nothing here needs cluster access.
       automountServiceAccountToken: false
       container:
-        image: ghcr.io/danjuv/opencode:2.4.3@sha256:c3af63d51022a4d0046e733ac8d62f8c628739274b7d495a7a2c24cb2069c0a6
+        image: ghcr.io/danjuv/opencode:2.4.4@sha256:d21346c9f43cd4043aa9f7bf23030a5dc04f1c6abc0bfa59223451791ae0b040
         command: [python3, -c]
         args:
           - |
