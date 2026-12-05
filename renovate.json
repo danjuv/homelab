@@ -120,7 +120,7 @@
     },
     {
       "matchPackageNames": ["qbittorrentofficial/qbittorrent-nox"],
-      "allowedVersions": "/^5\\.2\\.\\d+-lt2-\\d+$/"
+      "allowedVersions": "/^5\\.3\\.\\d+-\\d+$/"
     },
     {
       "matchUpdateTypes": ["minor", "patch", "digest"],
