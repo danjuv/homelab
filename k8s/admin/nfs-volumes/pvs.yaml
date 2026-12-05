@@ -69,3 +69,27 @@ spec:
     - noatime
     - nolock
     - mountproto=tcp
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nfs-media
+spec:
+  capacity:
+    storage: 1Ti
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  csi:
+    driver: nfs.csi.k8s.io
+    volumeHandle: nfs-media
+    volumeAttributes:
+      server: "192.168.50.80"
+      share: "/volume1/media"
+  mountOptions:
+    - nfsvers=3
+    - hard
+    - noatime
+    - nolock
+    - mountproto=tcp

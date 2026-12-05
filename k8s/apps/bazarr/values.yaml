@@ -86,3 +86,8 @@ persistence:
     existingClaim: nfs-movies
     globalMounts:
       - path: /movies
+  media:
+    type: persistentVolumeClaim
+    existingClaim: nfs-media
+    globalMounts:
+      - path: /media

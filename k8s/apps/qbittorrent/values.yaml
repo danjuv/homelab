@@ -92,3 +92,8 @@ persistence:
     existingClaim: nfs-downloads
     globalMounts:
       - path: /downloads
+  media:
+    type: persistentVolumeClaim
+    existingClaim: nfs-media
+    globalMounts:
+      - path: /media

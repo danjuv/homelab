@@ -39,3 +39,17 @@ spec:
     requests:
       storage: 1Ti
   volumeName: nfs-movies
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nfs-media
+  namespace: media
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  resources:
+    requests:
+      storage: 1Ti
+  volumeName: nfs-media
