@@ -85,7 +85,7 @@ spec:
               default: "-"
       initContainers:
         - name: clone
-          image: &image ghcr.io/danjuv/opencode:2.4.4@sha256:d21346c9f43cd4043aa9f7bf23030a5dc04f1c6abc0bfa59223451791ae0b040
+          image: &image ghcr.io/danjuv/opencode:2.4.5@sha256:48594879430fa02de81addfee3c1e67cef7afa69ce461484635dfcca263b09c8
           command:
             - sh
             - -c
