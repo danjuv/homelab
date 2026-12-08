@@ -1,0 +1,105 @@
+# Matter Server for Home Assistant. Host networking is required for the IPv6
+# link-local multicast/mDNS used by Matter and to reach the Aqara M100 Thread
+# border router on the LAN.
+defaultPodOptions:
+  securityContext:
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+
+controllers:
+  main:
+    replicas: 1
+    strategy: Recreate
+    pod:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      nodeSelector:
+        kubernetes.io/hostname: danjeon-ms-7d42
+    initContainers:
+      # The kernel only processes IPv6 RA Route Information Options when
+      # accept_ra=2 and accept_ra_rt_info_max_plen=64, and NetworkManager 1.36
+      # (Ubuntu 22.04) does not apply them. Without the RA routes the server
+      # cannot reach the Thread network behind the M100.
+      enable-ra-routes:
+        image:
+          repository: docker.io/library/busybox
+          tag: 1.38.0
+          digest: sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+        command:
+          - /bin/sh
+          - -c
+          - |
+            sysctl -w net.ipv6.conf.enp3s0.accept_ra=2
+            sysctl -w net.ipv6.conf.enp3s0.accept_ra_rt_info_max_plen=64
+        securityContext:
+          runAsUser: 0
+          runAsGroup: 0
+          privileged: true
+    containers:
+      main:
+        image:
+          repository: ghcr.io/matter-js/matterjs-server
+          tag: 1.6.1
+          digest: sha256:5591f9f65926ca4b13b34cfd9c9888cb9d9ee9f147fe0b04c8e025cbeeee0eb7
+        env:
+          TZ: "Australia/Sydney"
+          STORAGE_PATH: "/data"
+          PRIMARY_INTERFACE: "enp3s0"
+          LOG_LEVEL: "info"
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 5580
+              periodSeconds: 30
+              failureThreshold: 5
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 5580
+              periodSeconds: 10
+              failureThreshold: 3
+          startup:
+            # The first start downloads DCL certificates; upstream uses a 900s
+            # healthcheck start period.
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 5580
+              periodSeconds: 10
+              failureThreshold: 90
+
+service:
+  main:
+    controller: main
+    type: ClusterIP
+    ports:
+      ws:
+        port: 5580
+
+persistence:
+  # Holds the Matter fabric credentials: losing it means re-pairing every device.
+  data:
+    type: persistentVolumeClaim
+    accessMode: ReadWriteOnce
+    size: 1Gi
+    storageClass: longhorn
+    advancedMounts:
+      main:
+        main:
+          - path: /data
