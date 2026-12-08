@@ -1,0 +1,107 @@
+defaultPodOptions:
+  automountServiceAccountToken: false
+  hostNetwork: true
+  dnsPolicy: ClusterFirstWithHostNet
+  # Same node as Home Assistant.
+  nodeSelector:
+    kubernetes.io/hostname: danjeon-ms-7d42
+  securityContext:
+    runAsNonRoot: true
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+
+controllers:
+  main:
+    strategy: Recreate
+    replicas: 1
+    initContainers:
+      # The host must process IPv6 Route Information Options (RIO) from the
+      # Thread border router's Router Advertisements. NetworkManager < 1.42
+      # drops those routes, and with IPv6 forwarding on, accept_ra must be 2.
+      sysctl:
+        image:
+          repository: docker.io/library/busybox
+          tag: 1.38.0
+          digest: sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+        command:
+          - sh
+          - -c
+          - sysctl -w net.ipv6.conf.enp3s0.accept_ra=2 && sysctl -w net.ipv6.conf.enp3s0.accept_ra_rt_info_max_plen=64
+        securityContext:
+          runAsNonRoot: false
+          runAsUser: 0
+          runAsGroup: 0
+          privileged: true
+    containers:
+      main:
+        image:
+          repository: ghcr.io/matter-js/matterjs-server
+          tag: 1.6.1
+          digest: sha256:5591f9f65926ca4b13b34cfd9c9888cb9d9ee9f147fe0b04c8e025cbeeee0eb7
+        env:
+          TZ: "Australia/Sydney"
+          STORAGE_PATH: "/data"
+          PRIMARY_INTERFACE: "enp3s0"
+          LOG_LEVEL: "info"
+        securityContext:
+          runAsUser: 1000
+          runAsGroup: 1000
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: false
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 5580
+              periodSeconds: 30
+              failureThreshold: 5
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 5580
+              periodSeconds: 10
+              failureThreshold: 3
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 5580
+              periodSeconds: 10
+              failureThreshold: 90 # 900s
+
+service:
+  main:
+    controller: main
+    type: ClusterIP
+    ports:
+      http:
+        port: 5580
+
+persistence:
+  data:
+    # Holds the Matter fabric credentials. Losing this volume means every
+    # paired device must be paired again.
+    type: persistentVolumeClaim
+    accessMode: ReadWriteOnce
+    size: 1Gi
+    storageClass: longhorn
+    advancedMounts:
+      main:
+        main:
+          - path: /data
