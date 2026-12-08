@@ -1,7 +1,5 @@
 defaultPodOptions:
   automountServiceAccountToken: false
-  # Matter uses IPv6 link-local multicast (mDNS) and the RA routes to the
-  # Thread network, so the pod needs the host network stack.
   hostNetwork: true
   dnsPolicy: ClusterFirstWithHostNet
   # Same node as Home Assistant.
@@ -16,7 +14,6 @@ defaultPodOptions:
 
 controllers:
   main:
-    # Recreate: one replica with a ReadWriteOnce volume.
     strategy: Recreate
     replicas: 1
     initContainers:
@@ -85,10 +82,8 @@ controllers:
             spec:
               tcpSocket:
                 port: 5580
-              # The first start fetches DCL certificates. The upstream
-              # healthcheck uses a 900s start period (900s / 10s = 90).
               periodSeconds: 10
-              failureThreshold: 90
+              failureThreshold: 90 # 900s
 
 service:
   main:
