@@ -10,8 +10,8 @@ controllers:
       main:
         image:
           repository: ghcr.io/home-operations/sonarr
-          tag: 5.0.0.3041
-          digest: sha256:26e52228adb435ae49a56738bbbd928c66865a1e7db1c1b3126fccbf30f99d2f
+          tag: 5.0.0.3119
+          digest: sha256:506a6e297130f92afc8e0cd239d8ea45b33f28bab0833825712c6b21ce76b72d
         env:
           TZ: "Australia/Sydney"
         probes:
