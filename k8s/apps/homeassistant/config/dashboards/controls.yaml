@@ -11,6 +11,50 @@ views:
     strategy:
       type: home-overview
 
+  # Aqara U400 (Matter over Thread, via the Aqara Hub M100). Fingerprints, NFC
+  # cards and Aqara users are managed in the Aqara Home app, not here.
+  - title: Front door
+    path: front-door
+    icon: mdi:door
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Front door
+            icon: mdi:door
+          - type: tile
+            entity: lock.aqara_smart_lock_u400
+            name: Front door
+            grid_options:
+              columns: full
+            features_position: bottom
+            features:
+              - type: lock-commands
+          - type: tile
+            entity: sensor.aqara_smart_lock_u400_battery
+            name: Battery
+          - type: tile
+            entity: update.aqara_smart_lock_u400_firmware
+            name: Firmware
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Settings
+            icon: mdi:cog
+          - type: tile
+            entity: number.aqara_smart_lock_u400_auto_relock_time
+            name: Auto-relock time
+            grid_options:
+              columns: full
+          - type: tile
+            entity: select.aqara_smart_lock_u400_operating_mode
+            name: Operating mode
+            grid_options:
+              columns: full
+
   - title: Lights
     path: lights
     icon: mdi:lightbulb-group
