@@ -84,11 +84,6 @@ persistence:
     existingClaim: nfs-downloads
     globalMounts:
       - path: /downloads
-  tv:
-    type: persistentVolumeClaim
-    existingClaim: nfs-tv-shows
-    globalMounts:
-      - path: /tv
   media:
     type: persistentVolumeClaim
     existingClaim: nfs-media

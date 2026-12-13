@@ -76,11 +76,6 @@ persistence:
     storageClass: longhorn
     globalMounts:
       - path: /config
-  tv:
-    type: persistentVolumeClaim
-    existingClaim: nfs-tv-shows
-    globalMounts:
-      - path: /tv
   movies:
     type: persistentVolumeClaim
     existingClaim: nfs-movies
