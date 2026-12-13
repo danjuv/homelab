@@ -11,6 +11,46 @@ views:
     strategy:
       type: home-overview
 
+  # The Overview's area, media player and device links navigate to these paths.
+  # The Home strategy only generates them at dashboard level, so they are
+  # declared here. Add one per new area (ids: Settings > Areas).
+  - title: Danju's bedroom
+    path: areas-danju_s_bedroom
+    subview: true
+    strategy: {type: home-area, area: danju_s_bedroom}
+  - title: Entertainment room
+    path: areas-entertainment_room
+    subview: true
+    strategy: {type: home-area, area: entertainment_room}
+  - title: Entrance
+    path: areas-entrance
+    subview: true
+    strategy: {type: home-area, area: entrance}
+  - title: Garage
+    path: areas-garage
+    subview: true
+    strategy: {type: home-area, area: garage}
+  - title: Kitchen
+    path: areas-kitchen
+    subview: true
+    strategy: {type: home-area, area: kitchen}
+  - title: Living Room
+    path: areas-living_room
+    subview: true
+    strategy: {type: home-area, area: living_room}
+  - title: Office
+    path: areas-office
+    subview: true
+    strategy: {type: home-area, area: office}
+  - title: Media players
+    path: media-players
+    subview: true
+    strategy: {type: home-media-players}
+  - title: Devices
+    path: other-devices
+    subview: true
+    strategy: {type: home-other-devices}
+
   # Aqara U400 (Matter over Thread, via the Aqara Hub M100). Fingerprints, NFC
   # cards and Aqara users are managed in the Aqara Home app, not here.
   - title: Front door
@@ -161,6 +201,12 @@ views:
           - type: tile
             entity: light.office_light
             name: Office
+            features_position: bottom
+            features:
+              - type: light-brightness
+          - type: tile
+            entity: light.office_bulb
+            name: Office bulb
             features_position: bottom
             features:
               - type: light-brightness
