@@ -8,7 +8,7 @@ spec:
   sources:
     - chart: tautulli
       repoURL: oci://oci.trueforge.org/truecharts/tautulli
-      targetRevision: 24.0.2
+      targetRevision: 24.1.0
       helm:
         valueFiles:
           - $values/k8s/apps/tautulli/values.yaml
