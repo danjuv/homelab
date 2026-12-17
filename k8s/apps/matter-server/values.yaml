@@ -38,8 +38,8 @@ controllers:
       main:
         image:
           repository: ghcr.io/matter-js/matterjs-server
-          tag: 1.6.2-alpha.0-20261214-2a8eea1
-          digest: sha256:76fb193a5b90fcdae20d002446dd2b72f0b697d060b8d5611468a1fb885a5c22
+          tag: 1.6.2-alpha.0-20261217-d48a6c3
+          digest: sha256:4fd700ecac7e1b7f74771b3cdfa7a421313dffa69bcb0c78fe4a6dd1f50842a4
         env:
           TZ: "Australia/Sydney"
           STORAGE_PATH: "/data"
