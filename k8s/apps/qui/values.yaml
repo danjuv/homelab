@@ -13,8 +13,8 @@ controllers:
       main:
         image:
           repository: ghcr.io/autobrr/qui
-          tag: v1.40.0-nightly.20261219
-          digest: sha256:3911684dd36ff47f7baf3d889c04e35a96df279ed9dfd46bca0a22c7dd31af41
+          tag: v1.40.0-nightly.20261220
+          digest: sha256:7623b05d88dc43fe85fb1da054e159b59a6d9b0eb15efeb3a24fe7f4439cd699
         env:
           TZ: "Australia/Sydney"
           QUI__HOST: "0.0.0.0"
