@@ -1,6 +1,6 @@
 dependencies:
 - name: home-assistant
   repository: https://pajikos.github.io/home-assistant-helm-chart/
-  version: 0.3.97
-digest: sha256:3dfe6aa87fa2b301e0112695a26d5666fe243d7408a2e05909bdc5a419025866
-generated: "2026-12-20T02:59:01.845111452Z"
+  version: 0.3.98
+digest: sha256:66db78f0f84eac7fd6d6a011cfe425ec605bd94557c3e43e87e3e43a8d97b0ff
+generated: "2026-12-21T21:49:03.408767022Z"
