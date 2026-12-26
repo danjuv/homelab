@@ -15,8 +15,8 @@ controllers:
       main:
         image:
           repository: docker.io/searxng/searxng
-          tag: 2026.12.25-f37dc91c1
-          digest: sha256:9efabcf4302db415ea9fcd42450ac1e1d670356f07a879b45769f816bdd2fa60
+          tag: 2026.12.26-b034a411c
+          digest: sha256:216ae17db1caa62c0c18cb1c9484d5752238b697464fc6fe3d4151ba0aef0866
         env:
           - name: SEARXNG_SECRET
             valueFrom:
