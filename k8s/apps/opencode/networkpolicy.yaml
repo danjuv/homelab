@@ -1,8 +1,10 @@
-# Workflow pods in this namespace (OpenCode agents, hermes-notify) run
-# untrusted, LLM-driven code. They may reach only what tasks need: DNS, the
-# Kubernetes API (kubectl read-only access and the Argo executor), the Hermes
-# webhook, the Seerr and arr MCP servers, and the public internet over HTTP(S). Everything else in the
-# cluster, the LAN, and the tailnet is blocked. Nothing may connect in.
+# All pods in this namespace run untrusted, LLM-driven code: the interactive
+# OpenCode server and its sessions, the opencode-task workflow pods, and
+# hermes-notify. They may reach only what they need: DNS, the Kubernetes API
+# (kubectl read-only access and the Argo executor), the Hermes webhook, the
+# Seerr and arr MCP servers, and the public internet over HTTP(S). Everything
+# else in the cluster, the LAN, and the tailnet is blocked. Only the ingress
+# controller may connect in (the opencode-serve policy below).
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -88,3 +90,30 @@ spec:
           port: 443
         - protocol: TCP
           port: 80
+---
+# The interactive server is driven from the OpenCode web UI at
+# https://opencode.home.lab, so the ingress controller may reach its HTTP port.
+# Nothing else may connect in.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: opencode-serve
+  namespace: opencode
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: opencode-serve
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: ingress-nginx
+              app.kubernetes.io/component: controller
+      ports:
+        - protocol: TCP
+          port: 4096
