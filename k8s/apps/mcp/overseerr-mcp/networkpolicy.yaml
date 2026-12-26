@@ -24,13 +24,19 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: hermes-agent
-        # OpenCode agent pods (k8s/apps/opencode/workflowtemplate.yaml).
+        # OpenCode agent pods (k8s/apps/opencode).
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: opencode
           podSelector:
             matchLabels:
               app.kubernetes.io/name: opencode-task
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: opencode
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: opencode-serve
       ports:
         - protocol: TCP
           port: 8085
