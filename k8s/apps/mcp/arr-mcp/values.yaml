@@ -14,8 +14,8 @@ controllers:
       seed-config:
         image: &image
           repository: ghcr.io/bardesss/arr-mcp
-          tag: 2.11.4
-          digest: sha256:bcc1de83c55f932e6da94637e0f25505d570d3159f786a1110daf480be2946cc
+          tag: 2.12.0
+          digest: sha256:a48d2ebbe43057b35ee946be9f3eb95a5c5c4656688ee06a84fe4a59b938a33a
         command:
           - /bin/sh
           - -c
