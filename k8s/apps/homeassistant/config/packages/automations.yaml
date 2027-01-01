@@ -68,6 +68,26 @@ automation:
         ambient_light_sensor: sensor.wardrobe_illuminance
         ambient_light_value: 3
 
+  # Aqara FP300 (Matter over Thread). It sees the lights it controls, so the
+  # ambient option is set to not turn them off when the room gets brighter.
+  - id: office_presence_light
+    alias: Office presence light
+    description: ""
+    use_blueprint:
+      path: Blackshome/sensor-light.yaml
+      input:
+        motion_trigger:
+          - binary_sensor.presence_multi_sensor_fp300_occupancy
+        light_switch:
+          entity_id:
+            - light.office_light
+            - light.office_bulb
+        time_delay: 1
+        include_ambient: ambient_enabled
+        ambient_light_sensor: sensor.presence_multi_sensor_fp300_illuminance
+        ambient_light_options: ambient_light_option_enabled
+        ambient_light_value: 20
+
   - id: "1764741549042"
     alias: Pantry motion
     description: ""
