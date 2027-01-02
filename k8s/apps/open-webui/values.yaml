@@ -33,6 +33,27 @@ enableOpenaiApi: true
 openaiBaseApiUrl: https://openrouter.ai/api/v1
 openaiApiKey: ""
 
+# The password login stays on: it is the way in when Authelia is down.
+sso:
+  enabled: true
+  enableSignup: true
+  # Links an existing account with the same email. Emails in Authelia are set by an admin only.
+  mergeAccountsByEmail: true
+  # Sets the role again at every Authelia sign-in: an existing admin must be in `admins` to stay one.
+  enableRoleManagement: true
+  roleManagement:
+    rolesClaim: groups
+    allowedRoles: family
+    adminRoles: admins
+  oidc:
+    enabled: true
+    clientId: open-webui
+    clientExistingSecret: open-webui-oidc
+    clientExistingSecretKey: client-secret
+    providerUrl: https://auth.home.lab/.well-known/openid-configuration
+    providerName: Authelia
+    scopes: openid email profile groups
+
 extraEnvVars:
   - name: WEBUI_AUTH
     value: "True"
@@ -40,6 +61,23 @@ extraEnvVars:
     value: "True"
   - name: DEFAULT_USER_ROLE
     value: pending
+  # The first account always becomes admin. On an empty volume this creates a local one,
+  # so that it is not a family member. Ignored as soon as any account exists.
+  - name: WEBUI_ADMIN_EMAIL
+    value: local-admin@open-webui.invalid
+  - name: WEBUI_ADMIN_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: open-webui-oidc
+        key: admin-password
+  - name: OAUTH_CODE_CHALLENGE_METHOD
+    value: S256
+  # Open WebUI would otherwise send its legacy callback path, which Authelia refuses.
+  - name: OPENID_REDIRECT_URI
+    value: https://chat.home.lab/oauth/oidc/login/callback
+  # Public roots plus the homelab CA that signs Authelia's certificate.
+  - name: SSL_CERT_FILE
+    value: /etc/homelab-ca/ca-certificates.crt
   # The entrypoint generates the signing key once; keep it across pod replacement.
   - name: WEBUI_SECRET_KEY_FILE
     value: /app/backend/data/.webui_secret_key
@@ -101,10 +139,16 @@ volumes:
         - serviceAccountToken:
             path: token
             expirationSeconds: 3600
+  - name: homelab-ca
+    configMap:
+      name: homelab-ca-bundle
 volumeMounts:
   container:
     - name: argo-workflows-token
       mountPath: /var/run/secrets/argo-workflows
+      readOnly: true
+    - name: homelab-ca
+      mountPath: /etc/homelab-ca
       readOnly: true
 
 containerSecurityContext:

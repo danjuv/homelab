@@ -144,6 +144,19 @@ configMap:
           key:
             path: /secrets/oidc/jwks.rs256.pem
       clients:
+        - client_id: open-webui
+          client_name: Open WebUI
+          client_secret:
+            # Hash of a long random secret, so it is safe in Git.
+            value: '$pbkdf2-sha512$310000$ksilIK2/PbL34bkhyzEh.g$oE5I9OqHdoH05JcaJCqdzAdtgBmGSJGkQZ5aLd2v8Gm06fXdtYxqgBhDrJq8Ga26TXKy5y936uxK.etKJRRRKw'
+          redirect_uris:
+            - https://chat.home.lab/oauth/oidc/login/callback
+          scopes: [openid, profile, email, groups]
+          authorization_policy: household
+          consent_mode: implicit
+          require_pkce: true
+          pkce_challenge_method: S256
+          token_endpoint_auth_method: client_secret_basic
         - client_id: sonarr
           client_name: Sonarr
           client_secret:
