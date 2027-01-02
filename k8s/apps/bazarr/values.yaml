@@ -14,6 +14,32 @@ controllers:
           digest: sha256:5afbb62d26aab61e98f0e238176d0d0e06618c17f48e02a7c201262de2bfe1a9
         env:
           TZ: "Australia/Sydney"
+          # DYNACONF_<section>__<key> overrides config.yaml. Bazarr can save these values there,
+          # so removing them does not always turn the login off.
+          # OIDC replaces the password login. If Authelia is down, set this to form.
+          DYNACONF_AUTH__TYPE: oidc
+          DYNACONF_AUTH__USERNAME: admin
+          DYNACONF_AUTH__PASSWORD:
+            valueFrom:
+              secretKeyRef:
+                name: bazarr-oidc
+                key: local-password-hash
+          DYNACONF_AUTH__OIDC_ISSUER: https://auth.home.lab
+          DYNACONF_AUTH__OIDC_CLIENT_ID: bazarr
+          DYNACONF_AUTH__OIDC_REDIRECT_URI: https://bazarr.home.lab/auth/oidc/callback
+          # Authelia subject IDs that may sign in, as a JSON list.
+          DYNACONF_AUTH__OIDC_ALLOWED_SUBJECTS:
+            valueFrom:
+              secretKeyRef:
+                name: bazarr-oidc
+                key: allowed-subjects
+          BAZARR_OIDC_CLIENT_SECRET:
+            valueFrom:
+              secretKeyRef:
+                name: bazarr-oidc
+                key: client-secret
+          # Public roots plus the homelab CA that signs Authelia's certificate.
+          REQUESTS_CA_BUNDLE: /etc/homelab-ca/ca-certificates.crt
         probes:
           liveness:
             enabled: true
@@ -76,6 +102,12 @@ persistence:
     storageClass: longhorn
     globalMounts:
       - path: /config
+  homelab-ca:
+    type: configMap
+    name: homelab-ca-bundle
+    globalMounts:
+      - path: /etc/homelab-ca
+        readOnly: true
   movies:
     type: persistentVolumeClaim
     existingClaim: nfs-movies
