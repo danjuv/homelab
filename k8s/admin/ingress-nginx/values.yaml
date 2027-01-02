@@ -6,3 +6,5 @@ controller:
     enabled: false
   service:
     loadBalancerClass: tailscale
+    # Node ports would expose every app on the LAN, bypassing Tailscale.
+    allocateLoadBalancerNodePorts: false
