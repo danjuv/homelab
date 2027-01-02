@@ -221,6 +221,19 @@ configMap:
           require_pkce: true
           pkce_challenge_method: S256
           token_endpoint_auth_method: client_secret_basic
+        - client_id: bazarr
+          client_name: Bazarr
+          client_secret:
+            # Hash of a long random secret, so it is safe in Git.
+            value: '$pbkdf2-sha512$310000$IlZTTIrmUYqf04IuDpprrA$OX6nuKGKFYJrWJy5G2sGP3HuMVahx/KK/7f7a5rEf2DMN2vFYuYrZ/Whd.ppeIGdXGWniRoF8P0dacER0HivCw'
+          redirect_uris:
+            - https://bazarr.home.lab/auth/oidc/callback
+          scopes: [openid]
+          authorization_policy: admins
+          consent_mode: implicit
+          require_pkce: true
+          pkce_challenge_method: S256
+          token_endpoint_auth_method: client_secret_basic
 
 networkPolicy:
   enabled: true
