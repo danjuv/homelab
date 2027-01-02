@@ -2,6 +2,17 @@ global:
   domain: argocd.home.lab
 server:
   replicas: 1
+  env:
+    - name: SSL_CERT_FILE
+      value: /etc/homelab-ca/ca-certificates.crt
+  volumeMounts:
+    - name: homelab-ca
+      mountPath: /etc/homelab-ca
+      readOnly: true
+  volumes:
+    - name: homelab-ca
+      configMap:
+        name: homelab-ca-bundle
   ingress:
     enabled: true
     path: /
@@ -23,3 +34,20 @@ configs:
   cm:
     timeout.reconciliation: 60s
     kustomize.buildOptions: --enable-helm
+    oidc.config: |
+      name: Authelia
+      issuer: https://auth.home.lab
+      clientID: argocd
+      clientSecret: $argocd-oidc:client-secret
+      enablePKCEAuthentication: true
+      requestedScopes: [openid, profile, email, groups]
+      # Authelia leaves groups out of the ID token.
+      enableUserInfoGroups: true
+      userInfoPath: /api/oidc/userinfo
+      # Shows the email as the username instead of an opaque ID.
+      requestedIDTokenClaims:
+        email:
+          essential: true
+  rbac:
+    policy.csv: |
+      g, admins, role:admin

@@ -169,6 +169,19 @@ configMap:
           authorization_policy: admins
           consent_mode: implicit
           token_endpoint_auth_method: client_secret_basic
+        - client_id: argocd
+          client_name: Argo CD
+          client_secret:
+            # Hash of a long random secret, so it is safe in Git.
+            value: '$pbkdf2-sha512$310000$IXyTjO9rGiB2PTX7QgNDfg$2AG5UZPrdEdk4s2RG1pl2LwqkfKmn8dx1P5wOAZuajFpnto8SVEde6Iq5JQqYGcRKxv2IePzptzRmyy7HS6YkQ'
+          redirect_uris:
+            - https://argocd.home.lab/auth/callback
+          scopes: [openid, profile, email, groups]
+          authorization_policy: admins
+          consent_mode: implicit
+          require_pkce: true
+          pkce_challenge_method: S256
+          token_endpoint_auth_method: client_secret_basic
 
 networkPolicy:
   enabled: true
