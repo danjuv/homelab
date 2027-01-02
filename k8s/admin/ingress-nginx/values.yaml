@@ -1,4 +1,7 @@
 controller:
+  config:
+    # Lets devices without the homelab CA click past the warning.
+    hsts-max-age: "0"
   admissionWebhooks:
     enabled: false
   service:
