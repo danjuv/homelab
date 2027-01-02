@@ -1,0 +1,40 @@
+# The CA is inline so a rotation can trust the old and new certificates together.
+apiVersion: trust.cert-manager.io/v1alpha1
+kind: Bundle
+metadata:
+  name: homelab-ca-bundle
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  sources:
+    - useDefaultCAs: true
+    - inLine: |
+        -----BEGIN CERTIFICATE-----
+        MIIBbjCCARSgAwIBAgIUfeWkTj6qqNuaXj1DrLZJ4Pd0WcIwCgYIKoZIzj0EAwIw
+        FTETMBEGA1UEAxMKaG9tZWxhYi1jYTAeFw0yNjEwMDgxMzQwMTlaFw0zNjEwMDUx
+        MzQwMTlaMBUxEzARBgNVBAMTCmhvbWVsYWItY2EwWTATBgcqhkjOPQIBBggqhkjO
+        PQMBBwNCAARHz9WC0ZeuH8wVtyX6zt1bKJHvJOV/Fn3nnavf/CCZfUbeqzzRqKmR
+        aoxnynF0h4E+cJdXIYOTJIA+Lhg5Pz+po0IwQDAOBgNVHQ8BAf8EBAMCAqQwDwYD
+        VR0TAQH/BAUwAwEB/zAdBgNVHQ4EFgQUbkk8Eu1c7PXcV6D+CGkw8ps435wwCgYI
+        KoZIzj0EAwIDSAAwRQIgOruzYGro5CPjUkCNhCOcL+eEhlb/Js39Ijqc0Ygca9kC
+        IQCDZFawSacivXRJfvaVrf8SniYgQLq1/2IqgVtCcazfKw==
+        -----END CERTIFICATE-----
+  target:
+    configMap:
+      key: ca-certificates.crt
+    additionalFormats:
+      pkcs12:
+        key: truststore.p12
+        password: changeit
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values:
+            - argo-workflows
+            - argocd
+            - hermes
+            - homepage
+            - kargo
+            - media
+            - open-webui

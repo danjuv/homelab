@@ -87,6 +87,12 @@
     },
     {
       "matchManagers": ["argocd"],
+      "matchDepNames": ["quay.io/jetstack/charts/trust-manager/trust-manager"],
+      "overridePackageName": "jetstack/charts/trust-manager",
+      "registryUrls": ["https://quay.io"]
+    },
+    {
+      "matchManagers": ["argocd"],
       "matchDepNames": ["ghcr.io/vectorize-io/charts/hindsight/hindsight"],
       "overridePackageName": "vectorize-io/charts/hindsight",
       "registryUrls": ["https://ghcr.io"]
@@ -127,6 +133,11 @@
       "automerge": true,
       "automergeType": "pr",
       "platformAutomerge": true
+    },
+    {
+      "matchManagers": ["argocd"],
+      "matchDepNames": ["authelia"],
+      "automerge": false
     }
   ]
 }

@@ -13,6 +13,7 @@ Helm chart versions are kept up to date via [Renovate](https://docs.renovatebot.
 | ingress-nginx | Ingress controller (via Tailscale) |
 | Tailscale | Mesh VPN and load balancer |
 | cert-manager | TLS certificate management |
+| trust-manager | Distributes the homelab CA to app namespaces |
 | external-dns | Automatic DNS records via Pi-hole |
 | sealed-secrets | Encrypted secrets safe to commit |
 | Longhorn | Distributed block storage |

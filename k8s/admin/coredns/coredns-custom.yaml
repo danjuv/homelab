@@ -1,0 +1,9 @@
+# Only rewrite rules here: a second `hosts` block stops CoreDNS from starting.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coredns-custom
+  namespace: kube-system
+data:
+  auth-home-lab.override: |
+    rewrite name exact auth.home.lab ingress-nginx-controller.ingress-nginx.svc.cluster.local answer auto
