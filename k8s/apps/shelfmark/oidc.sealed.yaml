@@ -1,0 +1,16 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  annotations:
+    # Before the Deployment, which does not start without this Secret.
+    argocd.argoproj.io/sync-wave: "-1"
+  name: shelfmark-oidc
+  namespace: media
+spec:
+  encryptedData:
+    client-secret: AgCX7kDngGe1vL5zkYWJ8tNw3qegZ3Cx96J2qijEzm3AQcmsWQIEUNg0+gE7JP/MYBa7vmfGxR1dEUNfqasUqBSsA+Eu+pOeWLJrDsRKlQaORCqW5zHWB9+pTDhJng5AHy0s16C3jnTELtR3lCCkkBwMABds/VrakjiWarIqkM6Ng7GmaLoQr/20UmAGxX/LrdePW09YO/Oi1Y57jsGgaxdrsQdWmD48k3jv7q5WcfBfXmBmFj2P5w9BR8Cb70FbccaeAPwvsglDXcKV3JYgSkprxYkKLFkO7t9ah7AVB6qS2ACHrakV+msVmdCk+n2Y6onOS31W31D1yUwPuRqw5gKEzW3jZrYIIGr4qJyfXIYUK4fseDqbI2c5L7fDSkFhLmm2ZQutKYNDWrOXcnxD/QwtJh3Pa1Dn4LrEB9jO+PI8TyiItndPyz9ZESaIC7t/nPOY+HmXmE8fu+w9okUiInm8nQJbBN2mqtCbopwu2kNbMk73v54aCQvenFOeocEfm8HVAUiEl2MJ5AIlFAVj8kzkeQylnlD4df9sxsBPLDLAixrETT++sVDBN6xLpLIjIhvln4ZyzBq4WsfN6V3KXZvg6NLLczFpGNWQ6YVUhySQYOznd8udqDFGWrYuAnPNzUgxMkbXbrqoHIFeSS9qPvIaCxBk1Kl2/oX9Nl32WCN7ZX9POHCc6pJzhm5Gu0lrdYmuyvLElcsln/vCr4BmFQt2/SQgxkEI7fCmciZG4EGROAjCWbQjbimaqwWferP+TCkxP2QoS9aM3cM+BPGFfRh13y/Yq2pTdKk=
+  template:
+    metadata:
+      name: shelfmark-oidc
+      namespace: media
