@@ -183,6 +183,19 @@ configMap:
           require_pkce: true
           pkce_challenge_method: S256
           token_endpoint_auth_method: client_secret_basic
+        - client_id: qui
+          client_name: qui
+          client_secret:
+            # Hash of a long random secret, so it is safe in Git.
+            value: '$pbkdf2-sha512$310000$/MS8C0zir0tjXYo.vg9UvQ$fMVJ2GHfgXj6q0uauvih5vms2zmfgvPRueRd7J1TlKsijyNO9GgWYGEnnfW4pIfZidzll8.wugtDEmMekaGXpA'
+          redirect_uris:
+            - https://qui.home.lab/api/auth/oidc/callback
+          scopes: [openid, profile, email]
+          authorization_policy: admins
+          consent_mode: implicit
+          require_pkce: true
+          pkce_challenge_method: S256
+          token_endpoint_auth_method: client_secret_basic
         - client_id: radarr
           client_name: Radarr
           client_secret:
@@ -208,6 +221,19 @@ configMap:
           authorization_policy: admins
           consent_mode: implicit
           token_endpoint_auth_method: client_secret_basic
+        # Public client with PKCE: Grimmory keeps its OIDC settings in its own
+        # database, so a secret would have to be copied there by hand.
+        - client_id: grimmory
+          client_name: Grimmory
+          public: true
+          redirect_uris:
+            - https://grimmory.home.lab/oauth2-callback
+          scopes: [openid, profile, email, groups]
+          authorization_policy: household
+          consent_mode: implicit
+          require_pkce: true
+          pkce_challenge_method: S256
+          token_endpoint_auth_method: none
         - client_id: argocd
           client_name: Argo CD
           client_secret:
@@ -215,6 +241,19 @@ configMap:
             value: '$pbkdf2-sha512$310000$IXyTjO9rGiB2PTX7QgNDfg$2AG5UZPrdEdk4s2RG1pl2LwqkfKmn8dx1P5wOAZuajFpnto8SVEde6Iq5JQqYGcRKxv2IePzptzRmyy7HS6YkQ'
           redirect_uris:
             - https://argocd.home.lab/auth/callback
+          scopes: [openid, profile, email, groups]
+          authorization_policy: admins
+          consent_mode: implicit
+          require_pkce: true
+          pkce_challenge_method: S256
+          token_endpoint_auth_method: client_secret_basic
+        - client_id: shelfmark
+          client_name: Shelfmark
+          client_secret:
+            # Hash of a long random secret, so it is safe in Git.
+            value: '$pbkdf2-sha512$310000$yDdbVaXni1jeHt5uVJh94Q$/eO/XvAhFSwXDwxf5A5GNtZetg5e9BDuNWMSl.bJVTwxzJucfPYEU9WHZVYjH2sAq9T98cTBss0nIneXKICyDw'
+          redirect_uris:
+            - https://shelfmark.home.lab/api/auth/oidc/callback
           scopes: [openid, profile, email, groups]
           authorization_policy: admins
           consent_mode: implicit
