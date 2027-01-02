@@ -19,7 +19,7 @@ controllers:
           TZ: "Australia/Sydney"
           QUI__HOST: "0.0.0.0"
           QUI__SESSION_COOKIE_SECURE: "true"
-          # qui lets in everyone that Authelia's `admins` policy lets in.
+          # qui lets in everyone that Authelia's `household` policy lets in.
           QUI__OIDC_ENABLED: "true"
           QUI__OIDC_ISSUER: https://auth.home.lab
           QUI__OIDC_CLIENT_ID: qui

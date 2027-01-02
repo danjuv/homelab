@@ -173,7 +173,7 @@ configMap:
           redirect_uris:
             - https://sonarr.home.lab/signin-oidc
           scopes: [openid, profile, email]
-          authorization_policy: admins
+          authorization_policy: household
           consent_mode: implicit
           require_pkce: true
           pkce_challenge_method: S256
@@ -212,7 +212,7 @@ configMap:
           redirect_uris:
             - https://qui.home.lab/api/auth/oidc/callback
           scopes: [openid, profile, email]
-          authorization_policy: admins
+          authorization_policy: household
           consent_mode: implicit
           require_pkce: true
           pkce_challenge_method: S256
@@ -225,7 +225,7 @@ configMap:
           redirect_uris:
             - https://radarr.home.lab/signin-oidc
           scopes: [openid, profile, email]
-          authorization_policy: admins
+          authorization_policy: household
           consent_mode: implicit
           require_pkce: true
           pkce_challenge_method: S256
