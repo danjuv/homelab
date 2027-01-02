@@ -85,7 +85,6 @@ secret:
 
 configMap:
   theme: auto
-  default_2fa_method: totp
   server:
     endpoints:
       automatic_authz_implementations:
@@ -105,7 +104,7 @@ configMap:
       enabled: true
       min_score: 3
   access_control:
-    default_policy: two_factor
+    default_policy: one_factor
   session:
     inactivity: 1 hour
     expiration: 12 hours
@@ -122,18 +121,14 @@ configMap:
     filesystem:
       enabled: true
       filename: /config/notification.txt
-  identity_validation:
-    elevated_session:
-      skip_second_factor: true
   identity_providers:
     oidc:
       enabled: true
       authorization_policies:
-        # First match wins, so an admin who is also in family still needs TOTP.
         household:
           default_policy: deny
           rules:
-            - policy: two_factor
+            - policy: one_factor
               subject: group:admins
             - policy: one_factor
               subject: group:family
