@@ -247,6 +247,18 @@ configMap:
           require_pkce: true
           pkce_challenge_method: S256
           token_endpoint_auth_method: client_secret_basic
+        # Public client: Hermes sends no client secret, so PKCE protects the code.
+        - client_id: hermes
+          client_name: Hermes
+          public: true
+          redirect_uris:
+            - https://hermes.home.lab/auth/callback
+          scopes: [openid, profile, email]
+          authorization_policy: admins
+          consent_mode: implicit
+          require_pkce: true
+          pkce_challenge_method: S256
+          token_endpoint_auth_method: none
         - client_id: shelfmark
           client_name: Shelfmark
           client_secret:
