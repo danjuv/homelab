@@ -175,6 +175,9 @@ extraVolumes:
   - name: skill-kometa-runs
     configMap:
       name: hermes-skill-kometa-runs
+  - name: homelab-ca
+    configMap:
+      name: homelab-ca-bundle
 extraVolumeMounts:
   - name: debitsuccess-credentials
     mountPath: /var/run/secrets/debitsuccess
@@ -223,6 +226,15 @@ extraContainers:
           secretKeyRef:
             name: hermes-dashboard-auth
             key: HERMES_DASHBOARD_BASIC_AUTH_SECRET
+      # Hermes has no user list: Authelia's admins policy decides who gets in.
+      # The password login above stays as the way in when Authelia is down.
+      - name: HERMES_DASHBOARD_OIDC_ISSUER
+        value: https://auth.home.lab
+      - name: HERMES_DASHBOARD_OIDC_CLIENT_ID
+        value: hermes
+      # Public roots plus the homelab CA that signs Authelia's certificate.
+      - name: SSL_CERT_FILE
+        value: /etc/homelab-ca/ca-certificates.crt
     envFrom:
       - secretRef:
           name: hermes-secrets
@@ -279,6 +291,9 @@ extraContainers:
         mountPath: /opt/data
       - name: tmp
         mountPath: /tmp
+      - name: homelab-ca
+        mountPath: /etc/homelab-ca
+        readOnly: true
 
 persistence:
   enabled: true
