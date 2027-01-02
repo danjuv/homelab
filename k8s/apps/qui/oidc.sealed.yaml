@@ -1,0 +1,16 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  annotations:
+    # Before the Deployment, which does not start without this Secret.
+    argocd.argoproj.io/sync-wave: "-1"
+  name: qui-oidc
+  namespace: media
+spec:
+  encryptedData:
+    client-secret: AgCcTJxj5HkEuEsmHoslVUIgTg4QHM1JXWlzp4m5FFwDc7houQ+N8oXpsx4kFchLy9qDwIcekSXH2Vy6WTSsnQtUulAe0FpMeRG8rG2NlWUyGCFTZA1/7l68T8JtAVbt1/rdnfUKMmpe2Ha/TTcXBs8ZTJS0dMnfaSCxcHmVksplIPQgt8f3nZAkRqeaFGMCR1H8Xjfjv/ftJRGWlzaInF/yQS4D0rpgUYwEx7dwukdjyq2Wq8lY0xbKPr2RfVCYP0HNWBVtUvLdHBG2owuxgi08mxqGTTFdmwDpBplVBCjvlZdMu+x6J5NcLVZTvQxjWJmG51PmO+6M0ksyc76AB34O+MVOORQgNnmnIFhU2Z895dH+mPOdvnAZ11h2Gk9IpkL2Tc1Jl1IRh4XgNZp6eJsyTsBDnDSy1k14MdO1GH5sVnqvKiu+fAWTpxhLT+Pn/002HKsoojqTGLqiG12m7UzUDur5oGZvsKcdis/8BR6qaKdiaFSAbQ62HP3u4MlMpsmMOKmTlpWhojqZMsm8aHrgWq3jY6bG++ZXuMfU7btKC+9w5d/ZJ6Gyi03d6SwMUeGH//JnaRE1RztruDDAzzkKNXOKmKiwygxOe1iMVWYdyd5J4eUBC6I95ZJC25Az5aBErONJkwN0mMa7I4l2TM4LOAppXCX5svGpekGVK8Y72y9FL/qWvDTkObsyH6djuNPkt8g2Mm7izKyeYDPxk+gIu7+fx9XKooMgoJ6Fp4Qk4Feym0fNiLvrE9GnVN+6PPKMbD1zBqmPsUPdUM7WTYymFhiftp6FmKI=
+  template:
+    metadata:
+      name: qui-oidc
+      namespace: media
