@@ -15,6 +15,18 @@ controllers:
         env:
           TZ: "Australia/Sydney"
           AUTOBRR__HOST: "0.0.0.0"
+          # Public roots plus the homelab CA that signs Authelia's certificate.
+          SSL_CERT_FILE: /etc/homelab-ca/ca-certificates.crt
+          AUTOBRR__OIDC_ENABLED: "true"
+          # autobrr lets in everyone Authelia accepts for this client, so the client's policy is the only gate.
+          AUTOBRR__OIDC_ISSUER: https://auth.home.lab
+          AUTOBRR__OIDC_CLIENT_ID: autobrr
+          AUTOBRR__OIDC_CLIENT_SECRET:
+            valueFrom:
+              secretKeyRef:
+                name: autobrr-oidc
+                key: client-secret
+          AUTOBRR__OIDC_REDIRECT_URL: https://autobrr.home.lab/api/auth/oidc/callback
         probes:
           liveness:
             enabled: true
@@ -79,3 +91,9 @@ persistence:
     storageClass: longhorn
     globalMounts:
       - path: /config
+  homelab-ca:
+    type: configMap
+    name: homelab-ca-bundle
+    globalMounts:
+      - path: /etc/homelab-ca
+        readOnly: true
