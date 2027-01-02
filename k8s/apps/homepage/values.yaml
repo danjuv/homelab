@@ -220,3 +220,29 @@ envFrom:
 
 env:
   HOMEPAGE_ALLOWED_HOSTS: home.lab
+  HOMEPAGE_AUTH_ENABLED: "true"
+  HOMEPAGE_EXTERNAL_URL: https://home.lab
+  HOMEPAGE_OIDC_ISSUER: https://auth.home.lab
+  HOMEPAGE_OIDC_CLIENT_ID: homepage
+  HOMEPAGE_OIDC_NAME: Authelia
+  # Explicit references hold the new pod back until the keys are unsealed.
+  HOMEPAGE_AUTH_SECRET:
+    valueFrom:
+      secretKeyRef:
+        name: homepage-secrets
+        key: HOMEPAGE_AUTH_SECRET
+  HOMEPAGE_OIDC_CLIENT_SECRET:
+    valueFrom:
+      secretKeyRef:
+        name: homepage-secrets
+        key: HOMEPAGE_OIDC_CLIENT_SECRET
+  # Adds to Node's built-in roots, so public HTTPS keeps working.
+  NODE_EXTRA_CA_CERTS: /etc/homelab-ca/ca-certificates.crt
+
+persistence:
+  homelab-ca:
+    enabled: true
+    type: configMap
+    name: homelab-ca-bundle
+    mountPath: /etc/homelab-ca
+    readOnly: true
