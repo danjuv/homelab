@@ -144,6 +144,19 @@ configMap:
           key:
             path: /secrets/oidc/jwks.rs256.pem
       clients:
+        - client_id: sonarr
+          client_name: Sonarr
+          client_secret:
+            # Hash of a long random secret, so it is safe in Git.
+            value: '$pbkdf2-sha512$310000$RAgqMUdzipFkDCg02bNCpQ$BlFls5QMhim0SCR0EKD9JmHcTwvXnHWS8KVHXuhaEUg.wyK69UVL.sSS49jZh2Thn0pnXcrwwBhZRiWcFVdXXg'
+          redirect_uris:
+            - https://sonarr.home.lab/signin-oidc
+          scopes: [openid, profile, email]
+          authorization_policy: admins
+          consent_mode: implicit
+          require_pkce: true
+          pkce_challenge_method: S256
+          token_endpoint_auth_method: client_secret_post
         - client_id: homepage
           client_name: Homepage
           client_secret:

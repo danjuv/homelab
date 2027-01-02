@@ -14,6 +14,26 @@ controllers:
           digest: sha256:89a78ece173d35731a7631072e482369cd2f651a101a11beaa0678d2827216c3
         env:
           TZ: "Australia/Sydney"
+          SSL_CERT_FILE: /etc/homelab-ca/ca-certificates.crt
+          SONARR__AUTH__METHOD: Oidc
+          # The ingress makes every visitor look local, so never exempt local addresses.
+          SONARR__AUTH__REQUIRED: Enabled
+          SONARR__AUTH__OIDCAUTHORITY: https://auth.home.lab
+          SONARR__AUTH__OIDCCLIENTID: sonarr
+          SONARR__AUTH__OIDCCLIENTSECRET:
+            valueFrom:
+              secretKeyRef:
+                name: sonarr-oidc
+                key: client-secret
+          # Email of the one account that may sign in.
+          SONARR__AUTH__OIDCUSERIDENTIFIER:
+            valueFrom:
+              secretKeyRef:
+                name: sonarr-oidc
+                key: user-identifier
+          SONARR__AUTH__OIDCPROVIDERNAME: Authelia
+          # Pod network: lets the app see that ingress-nginx serves it over HTTPS.
+          SONARR__SERVER__TRUSTEDNETWORKS: 10.42.0.0/16
         probes:
           liveness:
             enabled: true
@@ -79,6 +99,12 @@ persistence:
     storageClass: longhorn
     globalMounts:
       - path: /config
+  homelab-ca:
+    type: configMap
+    name: homelab-ca-bundle
+    globalMounts:
+      - path: /etc/homelab-ca
+        readOnly: true
   downloads:
     type: persistentVolumeClaim
     existingClaim: nfs-downloads
