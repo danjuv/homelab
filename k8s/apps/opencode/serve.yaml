@@ -1,0 +1,226 @@
+# Interactive OpenCode server for https://opencode.home.lab. A persistent
+# checkout lets a person steer sessions from the web UI.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: opencode-serve
+  namespace: opencode
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opencode-serve
+  namespace: opencode
+  labels:
+    app.kubernetes.io/name: opencode-serve
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opencode-serve
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: opencode-serve
+    spec:
+      serviceAccountName: opencode-agent
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10000
+        runAsGroup: 10000
+        fsGroup: 10000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: home
+          persistentVolumeClaim:
+            claimName: opencode-serve
+        - name: tmp
+          emptyDir:
+            sizeLimit: 2Gi
+        - name: agent-files
+          configMap:
+            name: opencode-agent
+        - name: serve-files
+          configMap:
+            name: opencode-serve
+      initContainers:
+        # One shared checkout on the volume. It holds unfinished work, so this
+        # never resets, cleans, pulls or switches branches.
+        - name: clone
+          image: ghcr.io/danjuv/opencode:2.5.1@sha256:3633d8770dda8f3ff2c0e8c62cd5542b81be96f19b2a2ba09ceabe4289971a38
+          workingDir: /home/opencode
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              if [ ! -d /home/opencode/homelab/.git ]; then
+                rm -rf /home/opencode/homelab.tmp
+                git clone --quiet --branch main https://github.com/danjuv/homelab.git /home/opencode/homelab.tmp
+                mv /home/opencode/homelab.tmp /home/opencode/homelab
+              else
+                git -C /home/opencode/homelab fetch origin || true
+              fi
+          env:
+            - name: HOME
+              value: /home/opencode
+            - name: GH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: opencode-secrets
+                  key: password
+          volumeMounts:
+            - name: home
+              mountPath: /home/opencode
+            - name: tmp
+              mountPath: /tmp
+            # git uses gh (GH_TOKEN) as its credential helper.
+            - name: agent-files
+              mountPath: /home/opencode/.gitconfig
+              subPath: gitconfig
+              readOnly: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+      containers:
+        - name: opencode
+          image: ghcr.io/danjuv/opencode:2.5.1@sha256:3633d8770dda8f3ff2c0e8c62cd5542b81be96f19b2a2ba09ceabe4289971a38
+          workingDir: /home/opencode/homelab
+          args: [opencode, serve, --hostname, 0.0.0.0, --port, "4096"]
+          env:
+            - name: HOME
+              value: /home/opencode
+            - name: OPENCODE_CONFIG
+              value: /etc/opencode-serve/opencode.json
+            - name: OPENROUTER_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: opencode-secrets
+                  key: OPENROUTER_API_KEY
+            - name: GH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: opencode-secrets
+                  key: password
+            - name: ARR_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: opencode-secrets
+                  key: ARR_MCP_TOKEN
+                  optional: true
+            # Without this the server generates a random password.
+            - name: OPENCODE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: opencode-serve
+                  key: OPENCODE_PASSWORD
+          ports:
+            - name: http
+              containerPort: 4096
+          volumeMounts:
+            - name: home
+              mountPath: /home/opencode
+            - name: tmp
+              mountPath: /tmp
+            - name: agent-files
+              mountPath: /home/opencode/.gitconfig
+              subPath: gitconfig
+              readOnly: true
+            - name: agent-files
+              mountPath: /etc/opencode-agent
+              readOnly: true
+            - name: serve-files
+              mountPath: /etc/opencode-serve
+              readOnly: true
+          startupProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1Gi
+            limits:
+              cpu: "4"
+              memory: 6Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: opencode-serve
+  namespace: opencode
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: opencode-serve
+  ports:
+    - name: http
+      port: 4096
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: opencode-serve
+  namespace: opencode
+  annotations:
+    cert-manager.io/cluster-issuer: homelab-ca-issuer
+    nginx.ingress.kubernetes.io/proxy-body-size: 50m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - opencode.home.lab
+      secretName: opencode-homelab-tls
+  rules:
+    - host: opencode.home.lab
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: opencode-serve
+                port:
+                  name: http

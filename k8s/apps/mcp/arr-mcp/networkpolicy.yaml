@@ -31,6 +31,12 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: opencode-task
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: opencode
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: opencode-serve
       ports:
         - protocol: TCP
           port: 6060

@@ -146,6 +146,10 @@ config:
               url: http://homeassistant-home-assistant.homeassistant:8080
               key: "{{HOMEPAGE_VAR_HOMEASSISTANT_KEY}}"
     - Development:
+        - OpenCode:
+            icon: opencode.png
+            href: https://opencode.home.lab
+            description: Interactive coding agent
         - OpenCode Tasks:
             icon: opencode.png
             href: https://argo-workflows.home.lab/workflows/opencode
