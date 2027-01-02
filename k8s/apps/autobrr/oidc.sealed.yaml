@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: autobrr-oidc
+  namespace: media
+spec:
+  encryptedData:
+    client-secret: AgAew9e0A6PZ+izuyQcvnGQEt6AVWczd16NVeqoffZWSx9vQ8p5BncWXgW7QzlNY8AVqoClcG5KDit5qzAXO+3kChwiROKpcmBwJHHrfLqDtKvljw8p2SLk70AnhVBQHOEptslCIwUcrvL3UqVDnIAp9ljr1pbuhaMDBIFzqH/Usfz2OJKvlEBHHSxi3EnhPuxGVI164qUOEj1v84/P+txx8zsSvR2dxmFQd1p1lKPNlIHJJ6JhrWpISNHDHjXx2fWnxeXeYVp4razEHsbCprzmyduyOQJLqXv4CTJbIL4u+aa76Bmvkqhf0kfKyreY4kmRtFSTerFMAlyFO/iC/SmDXH57qqreAcRxhsiQvt8z66geig/pIFMTTnZrufs5/v0rqfKwplBk+Khvq0xugJertcOvGeQgXQhIwMhSJb7YnGhGI5gKKEaNAs+bIFFcV5oDdySNPSmpkMqgifsTRicqjdO5z0DZcnb6fTqP6yRrSlTnpYw01J70AjvFX4RkGsLV368Yw9u7GqfyTCbvwmrLwcz90ktrFPEcZ9kCI3gBiJL1DoGYOlnnAt1msAxH1AF3UVkK2ZxA4QFKD8ARlEnQ3qELpyFhzs1LRS6Y3FvEcn0OmJb5R+rCLUyPETUmo5teZR1xKSXWwn/ztLFg5SOGLieH1qptcJHbNIbEGwPpBvoCqnLLig6tNPAT+874yJ3AhWNdQ1bZa0eFjY1QiePsc2195o6MEjU99wZ02Cx0bpk15ON9fS8+olB0F/C0XDZAi+M422UNzT04f+/TfxKrpxYl7aVK2yXs=
+  template:
+    metadata:
+      name: autobrr-oidc
+      namespace: media
