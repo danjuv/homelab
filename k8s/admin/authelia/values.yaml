@@ -195,6 +195,19 @@ configMap:
           authorization_policy: admins
           consent_mode: implicit
           token_endpoint_auth_method: client_secret_basic
+        # Public client with PKCE: Grimmory keeps its OIDC settings in its own
+        # database, so a secret would have to be copied there by hand.
+        - client_id: grimmory
+          client_name: Grimmory
+          public: true
+          redirect_uris:
+            - https://grimmory.home.lab/oauth2-callback
+          scopes: [openid, profile, email, groups]
+          authorization_policy: household
+          consent_mode: implicit
+          require_pkce: true
+          pkce_challenge_method: S256
+          token_endpoint_auth_method: none
         - client_id: argocd
           client_name: Argo CD
           client_secret:
