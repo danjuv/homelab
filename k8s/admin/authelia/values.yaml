@@ -157,6 +157,19 @@ configMap:
           require_pkce: true
           pkce_challenge_method: S256
           token_endpoint_auth_method: client_secret_post
+        - client_id: autobrr
+          client_name: autobrr
+          client_secret:
+            # Hash of a long random secret, so it is safe in Git.
+            value: '$pbkdf2-sha512$310000$/aa2DTcj9faERF2a/.4LAg$TruEmAzUT1lO/dxvhYBZIn0DNHVPpme2cUB7O/2oWdHaHrBWQhXtJFF2tJ1RERhmGQ9syydPaaNIMGr4MDu1nQ'
+          redirect_uris:
+            - https://autobrr.home.lab/api/auth/oidc/callback
+          scopes: [openid, profile, email]
+          authorization_policy: admins
+          consent_mode: implicit
+          require_pkce: true
+          pkce_challenge_method: S256
+          token_endpoint_auth_method: client_secret_basic
         - client_id: homepage
           client_name: Homepage
           client_secret:
