@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: opencode-serve
+  namespace: opencode
+spec:
+  encryptedData:
+    OPENCODE_PASSWORD: AgBPP5KAXA5tRJc5QFpjjc/LEcQ2AbdIZUOBG+cQv2WDKZnOFz/OWqrdZPM8E/JdYLXe3YUMyOgFNfj7bsVwkyDWpazGbarJNKO4KZy/F7Rhr9kvjlW8akpxKdvWFuA3l8FWEiUwy6O+wWyaeaaE1JzMX6YOhm2JHPcuB0uDiuOfgF8txxj3NFUTDMiY2mC9ooaXym4ZGTvBKI8hqznMmZqZZcOGXS9TC7rtLMNela9VhI8tGhrm8atK7lJYP7zGd7SbbdcVNKhjIaQXZrauGVV9fE54ZsVtPSZ4W5LgMzLHvN3dJahNVt9qhf/+a+Q4gz21BaWgYmj516NSqyaWuZ/LBpr/QN3bLYU1NJTjT+l/Fknziy2twRKoAJ1vrfsSo9ZoHVG2WLcdEYzSqS4AvBgaQ3kjM98YKXu3BXD9imUs1mK+mzLKW01K70KDrsjcC8y8GFljB3j5tXRl93O9i/HSlgkDOy4wLev8ZfoL6KO0QOO9qufnA/cnAecDnR1ePGdC3y51HGTgsjaPW/tlAfTuX/NOpOlL+aLAEk7MHKhNgNUfSqM+NPiDYuqOrtT3cm1lI52IWGjAjVHERpNH+K1B3VoMKDJaxCtPfhNo7sgI9ba6etmZV10Y4eBd/wnUKG0MLObEma6DqcK1aMUJpgm0TixG5mRgHFJzqoq+jvDhf0HbCjldENgWCLko8OQRYwPm83vrMxE8wJ86/NsijbJSkHzpvhEFxFzxy/wofpJ4M18zWn4939vxCwNF7utRjfs=
+  template:
+    metadata:
+      name: opencode-serve
+      namespace: opencode
