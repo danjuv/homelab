@@ -16,6 +16,9 @@ spec:
     - repoURL: git@github.com:danjuv/homelab.git
       targetRevision: HEAD
       ref: values
+      path: k8s/apps/open-webui
+      directory:
+        include: oidc.sealed.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: open-webui
