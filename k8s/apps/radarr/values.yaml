@@ -14,6 +14,26 @@ controllers:
           digest: sha256:fdb20f9fc00c36a098ba237c1d21e296e1234c8754ce07d828be164d19040b45
         env:
           TZ: "Australia/Sydney"
+          SSL_CERT_FILE: /etc/homelab-ca/ca-certificates.crt
+          RADARR__AUTH__METHOD: Oidc
+          # The ingress makes every visitor look local, so never exempt local addresses.
+          RADARR__AUTH__REQUIRED: Enabled
+          RADARR__AUTH__OIDCAUTHORITY: https://auth.home.lab
+          RADARR__AUTH__OIDCCLIENTID: radarr
+          RADARR__AUTH__OIDCCLIENTSECRET:
+            valueFrom:
+              secretKeyRef:
+                name: radarr-oidc
+                key: client-secret
+          # Email of the one account that may sign in.
+          RADARR__AUTH__OIDCUSERIDENTIFIER:
+            valueFrom:
+              secretKeyRef:
+                name: radarr-oidc
+                key: user-identifier
+          RADARR__AUTH__OIDCPROVIDERNAME: Authelia
+          # Pod network: lets the app see that ingress-nginx serves it over HTTPS.
+          RADARR__SERVER__TRUSTEDNETWORKS: 10.42.0.0/16
         probes:
           liveness:
             enabled: true
@@ -79,6 +99,12 @@ persistence:
     storageClass: longhorn
     globalMounts:
       - path: /config
+  homelab-ca:
+    type: configMap
+    name: homelab-ca-bundle
+    globalMounts:
+      - path: /etc/homelab-ca
+        readOnly: true
   downloads:
     type: persistentVolumeClaim
     existingClaim: nfs-downloads
