@@ -23,6 +23,30 @@ api:
   secret:
     name: kargo-admin
 
+  # Members of the Authelia group "admins" are Kargo admins. The admin account
+  # above stays enabled as the way in when Authelia is down.
+  oidc:
+    enabled: true
+    issuerURL: https://auth.home.lab
+    clientID: kargo
+    admins:
+      claims:
+        groups:
+          - admins
+
+  # Public roots plus the homelab CA that signs Authelia's certificate.
+  env:
+    - name: SSL_CERT_FILE
+      value: /etc/homelab-ca/ca-certificates.crt
+  volumeMounts:
+    - name: homelab-ca
+      mountPath: /etc/homelab-ca
+      readOnly: true
+  volumes:
+    - name: homelab-ca
+      configMap:
+        name: homelab-ca-bundle
+
   # Enables deep links back to Argo CD from the Kargo UI.
   argocd:
     urls:
