@@ -50,6 +50,24 @@ extraEnv:
   # The /books library is on NFS; this disables in-app file moves/reorganising.
   - name: DISK_TYPE
     value: NETWORK
+  # Trust the homelab CA for Authelia. The image already sets JAVA_TOOL_OPTIONS
+  # (heap and GC flags), so add to it here instead of replacing it.
+  - name: JDK_JAVA_OPTIONS
+    value: >-
+      -Djavax.net.ssl.trustStore=/etc/homelab-ca/truststore.p12
+      -Djavax.net.ssl.trustStorePassword=changeit
+  # Grimmory refuses OIDC providers on private addresses unless this is set.
+  - name: OIDC_ALLOW_UNSAFE_HOSTS
+    value: "true"
+
+extraVolumes:
+  - name: homelab-ca
+    configMap:
+      name: homelab-ca-bundle
+extraVolumeMounts:
+  - name: homelab-ca
+    mountPath: /etc/homelab-ca
+    readOnly: true
 
 securityContext:
   allowPrivilegeEscalation: false
