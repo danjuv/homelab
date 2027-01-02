@@ -182,6 +182,19 @@ configMap:
           require_pkce: true
           pkce_challenge_method: S256
           token_endpoint_auth_method: client_secret_basic
+        - client_id: shelfmark
+          client_name: Shelfmark
+          client_secret:
+            # Hash of a long random secret, so it is safe in Git.
+            value: '$pbkdf2-sha512$310000$yDdbVaXni1jeHt5uVJh94Q$/eO/XvAhFSwXDwxf5A5GNtZetg5e9BDuNWMSl.bJVTwxzJucfPYEU9WHZVYjH2sAq9T98cTBss0nIneXKICyDw'
+          redirect_uris:
+            - https://shelfmark.home.lab/api/auth/oidc/callback
+          scopes: [openid, profile, email, groups]
+          authorization_policy: admins
+          consent_mode: implicit
+          require_pkce: true
+          pkce_challenge_method: S256
+          token_endpoint_auth_method: client_secret_basic
 
 networkPolicy:
   enabled: true
