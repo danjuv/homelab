@@ -132,6 +132,11 @@ configMap:
               subject: group:admins
             - policy: one_factor
               subject: group:family
+        admins:
+          default_policy: deny
+          rules:
+            - policy: one_factor
+              subject: group:admins
       jwks:
         - key_id: main
           algorithm: RS256
@@ -151,6 +156,18 @@ configMap:
           consent_mode: implicit
           require_pkce: true
           pkce_challenge_method: S256
+          token_endpoint_auth_method: client_secret_basic
+        # No PKCE: Argo Workflows 4.1 does not send a challenge.
+        - client_id: argo-workflows
+          client_name: Argo Workflows
+          client_secret:
+            # Hash of a long random secret, so it is safe in Git.
+            value: '$pbkdf2-sha512$310000$RR1fJUDsat.dPJCU7/.zsA$BBOmWOkjFBeG9.eBwTrCLEQj3jMnKNqNLvtNiQgF1D3SypiQOzs1.530i62nAqYoxvkdTPKyvNRq7ko1bi84/Q'
+          redirect_uris:
+            - https://argo-workflows.home.lab/oauth2/callback
+          scopes: [openid, groups]
+          authorization_policy: admins
+          consent_mode: implicit
           token_endpoint_auth_method: client_secret_basic
 
 networkPolicy:

@@ -44,8 +44,40 @@ executor:
 
 server:
 
+  # Hermes and Open WebUI send Kubernetes tokens, so client mode must stay.
   authModes:
     - client
+    - sso
+  sso:
+    enabled: true
+    issuer: https://auth.home.lab
+    clientId:
+      name: argo-workflows-sso
+      key: client-id
+    clientSecret:
+      name: argo-workflows-sso
+      key: client-secret
+    redirectUrl: https://argo-workflows.home.lab/oauth2/callback
+    scopes:
+      - groups
+    # Authelia leaves groups out of the ID token.
+    userInfoPath: /api/oidc/userinfo
+    rbac:
+      enabled: true
+      secretWhitelist:
+        - argo-workflows-sso
+        - argo-workflows-ui.service-account-token
+  extraEnv:
+    - name: SSL_CERT_FILE
+      value: /etc/homelab-ca/ca-certificates.crt
+  volumeMounts:
+    - name: homelab-ca
+      mountPath: /etc/homelab-ca
+      readOnly: true
+  volumes:
+    - name: homelab-ca
+      configMap:
+        name: homelab-ca-bundle
   podSecurityContext:
     runAsNonRoot: true
     seccompProfile:
@@ -77,6 +109,17 @@ extraObjects:
     metadata:
       name: argo-workflows-ui
       namespace: argo-workflows
+      annotations:
+        # SSO users in this group act as this account; everyone else is refused.
+        workflows.argoproj.io/rbac-rule: "'admins' in groups"
+  - apiVersion: v1
+    kind: Secret
+    metadata:
+      name: argo-workflows-ui.service-account-token
+      namespace: argo-workflows
+      annotations:
+        kubernetes.io/service-account.name: argo-workflows-ui
+    type: kubernetes.io/service-account-token
   - apiVersion: rbac.authorization.k8s.io/v1
     kind: ClusterRoleBinding
     metadata:
