@@ -73,7 +73,7 @@ def checkout(source, root, scratch, repos):
 
 def render_helm(app, source, sources, root, scratch, repos, kube_version):
     helm = source.get("helm", {})
-    unsupported = set(helm) - {"releaseName", "valueFiles", "skipCrds"}
+    unsupported = set(helm) - {"releaseName", "valueFiles", "skipCrds", "skipSchemaValidation"}
     if unsupported:
         raise ValueError(f"Unsupported Helm options: {sorted(unsupported)}")
     command = ["helm", "template", helm.get("releaseName", app["metadata"]["name"])]
@@ -100,6 +100,8 @@ def render_helm(app, source, sources, root, scratch, repos, kube_version):
     ]
     if not helm.get("skipCrds", False):
         command += ["--include-crds"]
+    if helm.get("skipSchemaValidation", False):
+        command += ["--skip-schema-validation"]
     for value_file in helm.get("valueFiles", []):
         if not value_file.startswith("$") or "/" not in value_file:
             raise ValueError(f"Expected a repository-referenced values file: {value_file}")
