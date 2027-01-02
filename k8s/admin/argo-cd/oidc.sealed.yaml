@@ -1,0 +1,15 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: argocd-oidc
+  namespace: argocd
+spec:
+  encryptedData:
+    client-secret: AgAhu48sMTJbkadJG9/lP1Wj9+NxwsrVOdvc23rAgrPuPkCeUT8q8x4zG3di2V1RAMKVXI24fexwqQM7oVA4m9odwWtQAJAshgL+AsNcnvOOBanLunvMxdZn6xSulFONXLDOXLA6f3E2rCFkBbDjwO1Wgbxx2pI2nc9qM5BxLga1lAdv7UCRTsNrF2PIjTotxKnmlW1y3XfQqnPTpOEAIRuHhSYFv3LvkGCiEbr1aCBcRq/+CIshj9AjYG9YCrwwAX8fAqMOb4H/b+/V7aM/SR8Ql3WbQEHZ1MuRaJDGdlYozObrJDPsnXTr0tJZYVymucdXU7fVya97U2PNXkwW/nSeauaUOLRXCAW2Jm/wWnLImM35Z6LQWzqb8i7JQHLGZqizipQi1Pjy5xNaFjsNNi1RleFNpQ2QdcGQkHIEMfdZf1xqgaMKtyFoqo4sfeFlW3aHiqHbU/c6CUMHvtjZFBmbzb4D8V9IwJD/sZSq9hXIQdeW1bay2SmhbVL9hIrFLGtXDuYga8qy5/ECbuS+prKbOweyCHnMY3UjCHbz+hKcNaWE1tcFEK+Whm7PK1JxlFv5quchqkKvzorD/SL1kukJ635Lb/DEtQj2T73AeEXec4/jYZWMk+sMObFOnoFsvY/+x5YQfMqG2Nkl+iewUW433ubLw2rVTijrwV5IAl4dhPCVw/wslyiq5c/jheqlzCA0b2wVkq26VuO53Yycc1uX4LAeJCav1i9iwbJdYK/+UvezKdqHZXuOT8QWMBGXf8Ox34Qt1e+VNOCUHtQxCS5RHDjbuOfgZrg=
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/part-of: argocd
+      name: argocd-oidc
+      namespace: argocd
