@@ -1,0 +1,174 @@
+# One writer for SQLite, the users file, and the Longhorn RWO volume.
+pod:
+  kind: Deployment
+  replicas: 1
+  strategy:
+    type: Recreate
+  securityContext:
+    pod:
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+      seccompProfile:
+        type: RuntimeDefault
+    container:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+      readOnlyRootFilesystem: true
+  # Seed the users file once; afterwards the copy on the volume is authoritative.
+  initContainers:
+    - name: seed-users
+      image: '{{ include "authelia.image" . }}'
+      command: [sh, -c, '[ -e /config/users.yml ] || cp /seed/users.yml /config/users.yml']
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+        readOnlyRootFilesystem: true
+      volumeMounts:
+        - name: authelia
+          mountPath: /config
+        - name: secret-authelia-users-seed
+          mountPath: /seed
+          readOnly: true
+  env:
+    - name: TZ
+      value: Australia/Sydney
+  probes:
+    startup:
+      # First start also runs the database migrations.
+      failureThreshold: 30
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: homelab-ca-issuer
+  tls:
+    enabled: true
+    secret: authelia-homelab-tls
+
+persistence:
+  enabled: true
+  storageClass: longhorn
+  accessModes:
+    - ReadWriteOnce
+  size: 1Gi
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+
+secret:
+  existingSecret: authelia-secrets
+  additionalSecrets:
+    # Same Secret again: the chart only mounts its own known keys from existingSecret.
+    authelia-secrets:
+      path: oidc
+      items:
+        - key: jwks.rs256.pem
+          path: jwks.rs256.pem
+    authelia-users-seed:
+      path: users-seed
+      items:
+        - key: users.yml
+          path: users.yml
+
+configMap:
+  theme: auto
+  default_2fa_method: totp
+  server:
+    endpoints:
+      automatic_authz_implementations:
+        - AuthRequest
+  authentication_backend:
+    # No mail, so an admin resets passwords in the users file.
+    password_reset:
+      disable: true
+    file:
+      enabled: true
+      path: /config/users.yml
+      watch: true
+      search:
+        case_insensitive: true
+  password_policy:
+    zxcvbn:
+      enabled: true
+      min_score: 3
+  access_control:
+    default_policy: two_factor
+  session:
+    inactivity: 1 hour
+    expiration: 12 hours
+    remember_me: 1 month
+    cookies:
+      - domain: home.lab
+        subdomain: auth
+        default_redirection_url: https://home.lab
+  storage:
+    local:
+      enabled: true
+      path: /config/db.sqlite3
+  notifier:
+    filesystem:
+      enabled: true
+      filename: /config/notification.txt
+  identity_validation:
+    elevated_session:
+      skip_second_factor: true
+  identity_providers:
+    oidc:
+      enabled: true
+      authorization_policies:
+        # First match wins, so an admin who is also in family still needs TOTP.
+        household:
+          default_policy: deny
+          rules:
+            - policy: two_factor
+              subject: group:admins
+            - policy: one_factor
+              subject: group:family
+      jwks:
+        - key_id: main
+          algorithm: RS256
+          use: sig
+          key:
+            path: /secrets/oidc/jwks.rs256.pem
+      clients:
+        - client_id: homepage
+          client_name: Homepage
+          client_secret:
+            # Hash of a long random secret, so it is safe in Git.
+            value: '$pbkdf2-sha512$310000$8aS8O5olWV3W/C/WJ3R/wg$o8gUquAGi2boyARL7fJHI6AsHJwTqSQ/lrzSdBMrkL2Cy.r5UU6NnxE8e6rt6itQnFocYJS6ZVWW99XobW.3Ig'
+          redirect_uris:
+            - https://home.lab/api/auth/callback/homepage-oidc
+          scopes: [openid, profile, email]
+          authorization_policy: household
+          consent_mode: implicit
+          require_pkce: true
+          pkce_challenge_method: S256
+          token_endpoint_auth_method: client_secret_basic
+
+networkPolicy:
+  enabled: true
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: ingress-nginx
+              app.kubernetes.io/component: controller
+      ports:
+        - protocol: TCP
+          port: 9091
